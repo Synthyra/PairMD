@@ -1,0 +1,24 @@
+experiment_id: seed_01_tier1_surrogate_esmc300
+title: "Seed Tier 1 dynamical summary and interface surrogate (frozen ESMC-300 L23+struct, interleaved SA/CA)"
+author: "Synthyra Research"
+hypothesis: "A 4-layer exact-symmetric interleaved SA/CA PairConditioner over frozen ESMC-300 layer-23 + structure stream improves held-out RMSF and interface contact/stability prediction over the linear probe."
+kill_gate: "Must pass single-pass pair-swap symmetry <= 1e-5 and improve held-out test RMSF r or pair contact PR AUC over the frozen ESMC-300 Ridge baseline."
+model_tier: tier1_surrogate
+dataset_repo: Synthyra/PairMD-Starter
+dataset_revision: main
+split_id: unified_c30_interface_v1
+seed: 42
+compute_notes: "Single GH200 GPU pilot (~0.5-1.5 GPU-h)."
+backbone:
+  d_model: 256
+  d_pair: 32
+  num_layers: 4
+  num_heads: 8
+  dropout: 0.15
+  use_null_sink: true
+training:
+  epochs: 20
+  max_batch_size: 8
+  lr: 0.0003
+  weight_decay: 0.01
+  early_stop_patience: 5

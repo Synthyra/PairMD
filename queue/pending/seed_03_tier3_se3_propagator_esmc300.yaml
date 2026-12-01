@@ -1,0 +1,31 @@
+experiment_id: seed_03_tier3_se3_propagator_esmc300
+title: "Seed Tier 3 SE(3) rigid-frame conditional flow-matching propagator (IPA + frozen ESMC-300 SA/CA)"
+author: "Synthyra Research"
+hypothesis: "An SE(3)-equivariant IPA flow-matching Implicit Transfer Operator conditioned on static frozen ESMC-300 SA/CA features learns multi-lag conformational propagation in one forward pass per ODE step."
+kill_gate: "Must satisfy SE(3) velocity equivariance <= 1e-4, beat static X_0 and Gaussian jitter on pairwise distance JSD, and maintain low clash/blow-up rates."
+model_tier: tier3_se3_propagator
+dataset_repo: Synthyra/PairMD-Starter
+dataset_revision: main
+split_id: unified_c30_interface_v1
+seed: 42
+compute_notes: "Single GH200 GPU pilot (~1-2 GPU-h)."
+backbone:
+  d_model: 256
+  d_pair: 32
+  num_layers: 4
+  num_heads: 8
+  dropout: 0.15
+  use_null_sink: true
+training:
+  epochs: 15
+  max_batch_size: 4
+  lr: 0.0003
+  weight_decay: 0.01
+  early_stop_patience: 5
+tier3:
+  hidden_dim: 192
+  num_ipa_layers: 3
+  num_heads: 6
+  num_query_points: 4
+  num_value_points: 4
+  ode_steps: 12

@@ -1,0 +1,11 @@
+experiment_id: seed_00_baselines_esmc300
+title: "Mandatory model-free (Static, Gaussian, GNM, ANM) and Frozen ESMC-300 Ridge baselines"
+author: "Synthyra Research"
+hypothesis: "Establish strong zero-training physics (GNM/ANM) and frozen ESMC-300 linear probe floors on the unified zero-leakage PairMD-Starter split."
+kill_gate: "GNM and Frozen ESMC-300 Ridge must achieve finite, reproducible per-target RMSF Pearson r with 95% cluster-bootstrap CIs on held-out test."
+model_tier: baselines
+dataset_repo: Synthyra/PairMD-Starter
+dataset_revision: main
+split_id: unified_c30_interface_v1
+seed: 42
+compute_notes: "CPU/single-GPU baseline evaluation (<15 min)."
