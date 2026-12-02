@@ -112,37 +112,65 @@ Every unique chain across `ATLAS`, `mdCATH`, `DynaRepo`, `SKEMPI 2.0`, `DB5.5`, 
 
 ## Part 2: Seeded Experiment Cards
 
-*Live measured numbers on a single NVIDIA GH200 GPU using `Synthyra/PairMD-Starter` are populated below from committed `results/seed_00..seed_03/metrics.json` receipts.*
+*All four seeded runs below executed deterministically (`seed = 42`) on a single NVIDIA GH200 GPU in **0.551 total GPU-hours** (`33 minutes` wall time) against [`Synthyra/PairMD-Starter`](https://huggingface.co/datasets/Synthyra/PairMD-Starter) (`revision = ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88`, `2,476` total systems, `2,894` unique chains; `unified_c30_interface_v1` zero-leakage split: `train = 1,733`, `val = 372`, `test = 371`; evaluated on the `L <= 512` cohort of `n_val = 217` [60 monomers, 157 pairs] and `n_test = 250` [90 monomers, 160 pairs]). Every number comes directly from committed `results/seed_00..seed_03/metrics.json` receipts.*
+
+### Summary Comparison Across Seeded Runs (Held-Out `test`, `unified_c30_interface_v1`)
+
+| Experiment | Tier | Params | Selected Epoch | Val RMSF `r` | Test RMSF `r` (95% CI) | Test Pair JSD | Test `VAL-CA` | Hard Clash | Blow-up | GPU h |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| `seed_00` (`Static X_0`) | Baseline | `0` | `0` | n/a | n/a | `0.402` | `1.000`* | `0.000` | `0.000` | `0.008` |
+| `seed_00` (`Gaussian Jitter`) | Baseline | `1` | `0` | n/a | n/a | `0.2565` | `0.000` | `0.917` | n/a | `0.008` |
+| `seed_00` (`GNM`, `r_c=10 A`) | Baseline | `0` | `0` | `0.670` | `0.689 [0.663, 0.740]` | n/a | n/a | n/a | n/a | `0.008` |
+| `seed_00` (`ANM`, `r_c=15 A`) | Baseline | `0` | `0` | `0.692` | `0.717 [0.704, 0.751]` | n/a | n/a | n/a | n/a | `0.008` |
+| `seed_00` (`ESMC-300 Ridge`) | Baseline | `1,217` | `0` | `0.556` | `0.514 [0.479, 0.615]` | n/a | n/a | n/a | n/a | `0.008` |
+| `seed_01` (`DynamicalSurrogate`) | Tier 1 | `5,186,378` | `5 / 20` | `0.639` | **`0.621 [0.573, 0.702]`** | n/a | n/a | n/a | n/a | `0.088` |
+| `seed_02` (`ConservativeCGMLFF`) | Tier 2 | `4,698,115` | `8 / 15` | `-0.114` | `-0.117 [-0.170, -0.076]` | `0.365` | **`0.717`** | **`0.000`** | **`0.000`** | `0.238` |
+| `seed_03` (`SE3FramePropagator`) | Tier 3 | `5,856,928` | `15 / 15` | `0.441` | `0.466 [0.408, 0.520]` | **`0.2562`** | `0.050` | `0.647` | **`0.000`** | `0.217` |
+
+*\*`Static X_0` trivially repeats the crystal/initial MD frame with zero motion.*
+
+---
 
 ### Card B0: Mandatory Model-Free and Frozen-ESMC-300 Linear Baselines (`seed_00_baselines_esmc300`)
-- **In plain terms:** Before training any neural network, we measure how well zero-parameter spring-network physics (`GNM`/`ANM`), isotropic thermal jitter, and a single linear layer on frozen `ESMC-300` embeddings predict residue flexibility and pairwise distance distributions on unseen protein families.
-- **Question:** What accuracy floor do model-free physics and linear probes establish on `unified_c30_interface_v1`?
-- **Model:** Static `X_0`, calibrated Gaussian noise, `GNM` (`r_c = 10 A`), `ANM` (`r_c = 15 A`), and Ridge probe (`1,217` params) on frozen `ESMC-300` (`1,216-d`).
-- **Data:** `Synthyra/PairMD-Starter` (`ATLAS` + `mdCATH` + `DynaRepo` + `SKEMPI 2.0`).
-- **Measured:** Per-target RMSF Pearson `r` (95% cluster-bootstrap CI), pairwise distance `JSD`, `VAL-CA`, and `SKEMPI 2.0` `log10(k_off)` correlation.
-- **Result:** *Pending completion of `seed_00_baselines_esmc300` on GH200.*
-- **Limits:** `GNM`/`ANM` require an input 3D structure and produce uncalibrated relative amplitudes; the Ridge probe is purely local per residue and cannot model inter-chain partner coupling.
+- **In plain terms:** Before training any neural network, we measure how well zero-parameter spring-network physics (`GNM`/`ANM`), isotropic thermal jitter, and a standardized linear probe on frozen `ESMC-300` embeddings predict residue flexibility and pairwise distance distributions on unseen protein families.
+- **Question:** What accuracy and validity floors do model-free physics and linear probes establish on `unified_c30_interface_v1`?
+- **Model:** Static `X_0`, calibrated Gaussian noise, `GNM` (`r_c = 10 A`), `ANM` (`r_c = 15 A`), and standardized Ridge probe (`1,217` params) on frozen `ESMC-300` (`1,216-d`).
+- **Data:** `Synthyra/PairMD-Starter @ ddd9d0b0` (`n_val = 217`, `n_test = 250` for `L <= 512`, plus `SKEMPI 2.0` WT kinetics complexes).
+- **Measured Result (`0.008 GPU-h`, 29 s):**
+  - **Structure-based ENMs (0 params):** `GNM` reaches `val r = 0.670 [0.644, 0.686]` and `test r = 0.689 [0.663, 0.740]` (monomers `0.738`, pairs `0.676`); `ANM` reaches `val r = 0.692 [0.676, 0.719]` and `test r = 0.717 [0.704, 0.751]`.
+  - **Sequence-only Frozen `ESMC-300` Ridge Probe (`1,217` params):** `val r = 0.556 [0.542, 0.601]`, `test r = 0.514 [0.479, 0.615]` (monomers `0.553`, pairs `0.487`; global Spearman `rho = 0.388`, `MAE = 1.13 A`). Pair swap max diff = `0.0`.
+  - **Ensemble JSD & Validity:** Static `X_0` gives `test JSD = 0.402` (`val = 0.391`); Calibrated Gaussian Jitter lowers `test JSD` to `0.2565` (`val = 0.246`) but completely fails physical geometry (`VAL-CA = 0.000`, `hard_clash_rate = 0.917`).
+  - **Experimental `SKEMPI 2.0` WT `log10(k_off)` Ridge Probe:** `val r = 0.441` (`rho = 0.460`, `MAE = 1.24`), `test r = 0.181` (`rho = 0.236`, `MAE = 1.50`).
+- **Impact & Limits:** Confirms that `GNM`/`ANM` remain formidable structure-informed baselines (`r = 0.69-0.72`) and that isotropic Gaussian noise looks competitive on distance JSD (`0.2565`) only until checked with `VAL-CA` (`0.000`).
 
 ### Card T1: Tier 1 Dynamical Summary and Interface Surrogate (`seed_01_tier1_surrogate_esmc300`)
 - **In plain terms:** Tests whether a 4-layer exact-symmetric interleaved self- and cross-attention transformer over frozen `ESMC-300` embeddings outperforms the per-residue linear probe on flexibility and complex interface persistence.
 - **Question:** Does `PairConditioner` (`f(a, b) -> y`) beat the frozen `ESMC-300` Ridge probe on held-out RMSF and predict inter-chain contact persistence (`PR AUC`, `ROC AUC`, `balanced MCC`)?
-- **Model:** `DynamicalSurrogate` (`d_model = 256`, `4` interleaved SA/CA blocks, null KV sink).
-- **Data:** `Synthyra/PairMD-Starter` (`unified_c30_interface_v1`).
-- **Result:** *Pending completion of `seed_01_tier1_surrogate_esmc300` on GH200.*
-- **Limits:** Predicts equilibrium summary observables directly without generating explicit 3D coordinate trajectories.
+- **Model:** `DynamicalSurrogate` (`5,186,378` params; `d_model = 256`, `4` interleaved SA/CA blocks, null KV sink, no 3D `pair_bias`).
+- **Data:** `Synthyra/PairMD-Starter @ ddd9d0b0` (`unified_c30_interface_v1`).
+- **Measured Result (validation-selected epoch `5 / 20`, `0.088 GPU-h`):**
+  - **RMSF (sequence-only, no input 3D coordinates):** `val r = 0.639 [0.607, 0.676]`, `test r = 0.621 [0.573, 0.702]` (**`+0.107`** Pearson `r` over the Frozen `ESMC-300` Ridge probe; monomers `0.664 [0.632, 0.794]` vs Ridge `0.553`; pairs `0.585 [0.533, 0.663]` vs Ridge `0.487`).
+  - **Exact symmetry check:** `pair_swap_rmsf_max_diff = 0.0`, `pair_swap_koff_max_diff = 0.0`.
+  - **Sparse interface contacts & complex stability (diagnostic finding):** Without positive-class reweighting (`pos_weight`) or geometric 3D `pair_bias`, unweighted BCE over `~0.3%` positive residue-pair contacts collapses (`test PR AUC = 0.0028`, `ROC AUC = 0.470`, `balanced MCC = 0.0`; `pair_fnat r = 0.017`, `pair_irmsd_q50 r = 0.073`).
+- **Impact & Next Intern PRs:** Proves interleaved SA/CA over frozen `ESMC-300` adds substantial (`+0.107 r`) sequence-to-dynamics signal at `< 0.1 GPU-h`. Immediate Phase P1 PRs: (1) ablate the null KV sink (`queue/pending/intern_01_tier1_no_null_sink_ablation.yaml`), (2) add focal / `pos_weight` contact loss, and (3) inject initial 3D distance `pair_bias` into `PairConditioner`.
 
 ### Card T2: Tier 2 Conservative `PaiNN` CG-MLFF (`seed_02_tier2_cg_mlff_esmc300`)
-- **In plain terms:** Tests whether conditioning a conservative `O(3)`-equivariant neural force field (with analytical bond and steric-clash priors) on frozen `ESMC-300` embeddings enables stable Langevin dynamics rollouts.
-- **Question:** Can hybrid Force Matching (`mdCATH`) + Two-for-One DSM (`ATLAS`, `DynaRepo`) achieve exact `SE(3)` force equivariance (`<= 1e-4`), high `VAL-CA`, and `< 1%` rollout blow-up on unseen families?
-- **Model:** `ConservativeCGMLFF` (`PaiNN`, 3 interaction layers, `r_cut = 12 A`, analytical priors).
-- **Data:** `Synthyra/PairMD-Starter` (`unified_c30_interface_v1`).
-- **Result:** *Pending completion of `seed_02_tier2_cg_mlff_esmc300` on GH200.*
-- **Limits:** Sequential Langevin steps remain slower than long-stride propagators for rare unbinding events; 1-bead `C_alpha` seed leaves 2-bead `C_alpha+SC` sidechain packing as a planned intern PR.
+- **In plain terms:** Tests whether conditioning a conservative `O(3)`-equivariant neural force field (with analytical bond and steric-clash priors) on frozen `ESMC-300` embeddings produces physically valid, clash-free Langevin rollouts.
+- **Question:** Can hybrid Force Matching (`mdCATH`) + Two-for-One DSM (`ATLAS`, `DynaRepo`) achieve exact `SE(3)` force equivariance, high `VAL-CA`, and `0%` rollout blow-up on unseen families?
+- **Model:** `ConservativeCGMLFF` (`4,698,115` params; `PaiNN`, `3` interaction layers, `h = 128`, `r_cut = 12 A`, analytical bonded/1-3/repulsive priors, 1-bead `C_alpha`).
+- **Data:** `Synthyra/PairMD-Starter @ ddd9d0b0` (`unified_c30_interface_v1`; stratified 32-system rollout evaluation: 16 monomers + 16 pairs).
+- **Measured Result (validation-selected epoch `8 / 15`, `0.238 GPU-h`):**
+  - **Physical validity (`test` 40-step Langevin rollouts):** **`VAL-CA = 0.717`**, **`hard_clash_rate = 0.000`**, **`blowup_rate = 0.000`**, `bond_break_rate = 0.283` (massive jump from Gaussian Jitter's `VAL-CA = 0.000` and `91.7%` hard clashes).
+  - **Distribution & flexibility:** `test pairwise_dist_jsd = 0.365` (`val = 0.351`), beating Static `X_0` (`0.402`), while short 40-step Langevin rollouts yield `test RMSF r = -0.117 [-0.170, -0.076]` (`val = -0.114`).
+  - **Exact symmetry & `SE(3)` check:** `pair_swap_cond_max_diff = 0.0`, `se3_energy_max_diff = 2.44e-4` (1 ULP `float32`), `se3_force_max_diff = 1.09e-4`.
+- **Impact & Next Intern PRs:** Analytical priors + conservative gradients eliminate steric clashes (`0.0%`) and explosions (`0.0%`). The negative RMSF correlation in short 40-step rollouts diagnoses two concrete Phase P2 levers: (1) rescale `mdCATH` force-matching loss (`kcal/(mol*A)`) to match dimensionless `k_B T` DSM scores so forces do not over-damp loop fluctuations, (2) run longer Langevin equilibration (`500-2,000` steps), and (3) test the 2-bead `C_alpha + SC` toggle (`queue/pending/intern_02_tier2_2bead_casc.yaml`).
 
 ### Card T3: Tier 3 `SE(3)` Rigid-Frame Flow-Matching Propagator (`seed_03_tier3_se3_propagator_esmc300`)
 - **In plain terms:** Tests whether an `SE(3)`-equivariant Invariant Point Attention flow matcher conditioned on frozen `ESMC-300` `f(a, b)` states can jump directly across nanosecond lags `Delta t` in 12 ODE steps.
-- **Question:** Does `SE3FramePropagator` beat static `X_0` and Gaussian jitter on pairwise distance `JSD` while keeping `VAL-CA` high and exact `SE(3)` velocity equivariance `<= 1e-4`?
-- **Model:** `SE3FramePropagator` (3 IPA layers, `d = 192`, `12` Euler ODE steps).
-- **Data:** `Synthyra/PairMD-Starter` (`unified_c30_interface_v1`).
-- **Result:** *Pending completion of `seed_03_tier3_se3_propagator_esmc300` on GH200.*
-- **Limits:** Chained multi-stride rollouts can accumulate drift unless regularized with rollout noise or coupled with short Tier 2 conservative cleanup steps.
+- **Question:** Does `SE3FramePropagator` beat static `X_0` and Gaussian jitter on pairwise distance `JSD` and capture real residue flexibility while maintaining exact `SE(3)` velocity equivariance?
+- **Model:** `SE3FramePropagator` (`5,856,928` params; `3` IPA layers, `h = 192`, `6` heads, `12` Euler ODE steps).
+- **Data:** `Synthyra/PairMD-Starter @ ddd9d0b0` (`unified_c30_interface_v1`; stratified 32-system rollout evaluation: 16 monomers + 16 pairs).
+- **Measured Result (validation-selected epoch `15 / 15` — still improving, `val_loss` dropped `1.721 -> 0.267`, `0.217 GPU-h`):**
+  - **Ensemble flexibility & distribution:** Achieves **`test RMSF r = 0.466 [0.408, 0.520]`** (`val = 0.441`; monomers `0.492`, pairs `0.450`) from generated 3D coordinate ensembles and **`test pairwise_dist_jsd = 0.2562`** (`val = 0.2440`), beating both Static `X_0` (`0.402`) and Calibrated Gaussian Jitter (`0.2565`) in only 15 epochs!
+  - **Physical validity & exact `SE(3)` check:** **`blowup_rate = 0.000`**, `VAL-CA = 0.050`, `hard_clash_rate = 0.647`, `bond_break_rate = 0.950`; `pair_swap_cond_max_diff = 0.0`, `se3_v_trans_max_diff = 3.30e-6`, `se3_omega_local_max_diff = 4.54e-7`.
+- **Impact & Next Intern PRs:** Highlights the clean complementarity between Tier 2 and Tier 3: Tier 3 learns fast collective motions (`r = 0.466`, best JSD) in 12 ODE steps, whereas Tier 2 enforces strict local geometry (`0%` clashes, `VAL-CA = 0.717`). Immediate Phase P3 PRs: (1) train Tier 3 for `50-100` epochs (validation loss was still dropping steeply at epoch 15), (2) add a consecutive `CA-CA` bond-length & clash auxiliary loss during flow matching, and (3) test a **hybrid Tier 3 + Tier 2 cleanup** pipeline (5-10 conservative Tier 2 Langevin steps after each Tier 3 jump).

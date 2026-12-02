@@ -2,6 +2,18 @@
 
 `Synthyra/PairMD` is an open-source academic collaboration. Both permissively licensed datasets (`CC BY 4.0`, `Apache-2.0`, `CDLA-Permissive-2.0`) and academic-only benchmarks (such as `DESRES` trajectories for evaluation) are welcome in research experiments. Every dataset row carries an explicit `license_tag` so commercial-safe subsets can always be filtered cleanly.
 
+## Starter Dataset (`Synthyra/PairMD-Starter`)
+
+The ready-to-train starter release is hosted publicly on Hugging Face at [`Synthyra/PairMD-Starter`](https://huggingface.co/datasets/Synthyra/PairMD-Starter) (pinned revision `ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88`, `2.3 GB` total):
+
+| Metric | Verified Value |
+| --- | --- |
+| Total systems | `2,476` (`667` protein pairs, `1,809` monomers) |
+| Sources | `ATLAS` (`1,336`, `CC BY 4.0`), `DynaRepo` (`699` incl. `426` pairs, `Apache-2.0`), `mdCATH` (`200` force-labeled, `CC BY 4.0`), `SKEMPI 2.0` (`241` kinetics complexes, `CC BY 4.0`) + `DB5.5` manifest |
+| Unique chains embedded (`ESMC-300` L23 + struct, `bf16`) | `2,894` (`1.4 GB` HDF5 cache) |
+| Unified zero-leakage split (`unified_c30_interface_v1`) | `train = 1,733`, `val = 372`, `test = 371` |
+| Coordinate arrays (`trajectories.h5`, `852 MB`) | `float32` `N, C_alpha, C, SC` (native `SE(3)` frames + 1-bead/2-bead CG) + `mdCATH` `C_alpha` atomic forces |
+
 ## Public Dataset Catalog
 
 | Resource | Scale & Content | Resolution / Forces | License | Role in PairMD |

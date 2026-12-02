@@ -1,0 +1,67 @@
+{
+  "experiment_id": "seed_00_baselines_esmc300",
+  "title": "Mandatory model-free (Static, Gaussian, GNM, ANM) and Frozen ESMC-300 Ridge baselines",
+  "author": "Synthyra Research",
+  "hypothesis": "Establish strong zero-training physics (GNM/ANM) and frozen ESMC-300 linear probe floors on the unified zero-leakage PairMD-Starter split.",
+  "kill_gate": "GNM and Frozen ESMC-300 Ridge must achieve finite, reproducible per-target RMSF Pearson r with 95% cluster-bootstrap CIs on held-out test.",
+  "spec": {
+    "experiment_id": "seed_00_baselines_esmc300",
+    "title": "Mandatory model-free (Static, Gaussian, GNM, ANM) and Frozen ESMC-300 Ridge baselines",
+    "author": "Synthyra Research",
+    "hypothesis": "Establish strong zero-training physics (GNM/ANM) and frozen ESMC-300 linear probe floors on the unified zero-leakage PairMD-Starter split.",
+    "kill_gate": "GNM and Frozen ESMC-300 Ridge must achieve finite, reproducible per-target RMSF Pearson r with 95% cluster-bootstrap CIs on held-out test.",
+    "model_tier": "baselines",
+    "dataset_repo": "Synthyra/PairMD-Starter",
+    "dataset_revision": "ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88",
+    "split_id": "unified_c30_interface_v1",
+    "seed": 42,
+    "compute_notes": "CPU/single-GPU baseline evaluation (<15 min).",
+    "wandb_project": "pairmd",
+    "backbone": {
+      "lm_width": 960,
+      "struct_width": 256,
+      "d_model": 256,
+      "d_pair": 32,
+      "num_layers": 4,
+      "num_heads": 8,
+      "dropout": 0.15,
+      "use_null_sink": true
+    },
+    "training": {
+      "epochs": 20,
+      "batch_tokens": 4096,
+      "max_batch_size": 16,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "grad_clip": 1.0,
+      "use_bf16": true,
+      "num_workers": 2,
+      "pilot_steps": 20,
+      "early_stop_patience": 5
+    },
+    "tier2": {
+      "representation": "ca",
+      "hidden_dim": 128,
+      "num_interactions": 3,
+      "cutoff_angstrom": 12.0,
+      "num_rbf": 24,
+      "force_weight": 1.0,
+      "dsm_weight": 0.5,
+      "dsm_sigma_min": 0.05,
+      "dsm_sigma_max": 1.5
+    },
+    "tier3": {
+      "hidden_dim": 256,
+      "num_ipa_layers": 4,
+      "num_heads": 8,
+      "num_query_points": 4,
+      "num_value_points": 8,
+      "ode_steps": 20,
+      "trans_loss_weight": 1.0,
+      "rot_loss_weight": 0.5,
+      "aux_dist_weight": 0.2
+    }
+  },
+  "torch_version": "2.14.0+cu130",
+  "cuda_available": true
+}

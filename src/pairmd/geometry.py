@@ -262,7 +262,7 @@ def physical_validity(
     rg0 = rg[0].clamp_min(1.0)
     rg_blowup = (rg > 2.5 * rg0) | (rg < 0.4 * rg0) | (~finite_frame)
 
-    result: dict[str, float] = {
+    validity: dict[str, float] = {
         "val_ca": float(val_ca.float().mean().item()),
         "hard_clash_rate": float(frame_has_hard_clash.float().mean().item()),
         "soft_clash_rate": float(frame_has_soft_clash.float().mean().item()),
@@ -283,8 +283,8 @@ def physical_validity(
             signed_vol = (torch.linalg.cross(v_n, v_c, dim=-1) * v_sc).sum(dim=-1)  # (f, l)
             # In standard right-handed Cartesian PDB coords, (N-CA) x (C-CA) points opposite CB/SC for L-aa.
             l_chiral = signed_vol[has_sc] < 0.0
-            result["l_chirality_rate"] = float(l_chiral.float().mean().item())
-    return result
+            validity["l_chirality_rate"] = float(l_chiral.float().mean().item())
+    return validity
 
 
 def random_so3_matrix(generator: torch.Generator | None = None) -> Tensor:

@@ -5,7 +5,7 @@ hypothesis: "A 4-layer exact-symmetric interleaved SA/CA PairConditioner over fr
 kill_gate: "Must pass single-pass pair-swap symmetry <= 1e-5 and improve held-out test RMSF r or pair contact PR AUC over the frozen ESMC-300 Ridge baseline."
 model_tier: tier1_surrogate
 dataset_repo: Synthyra/PairMD-Starter
-dataset_revision: main
+dataset_revision: ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88
 split_id: unified_c30_interface_v1
 seed: 42
 compute_notes: "Single GH200 GPU pilot (~0.5-1.5 GPU-h)."

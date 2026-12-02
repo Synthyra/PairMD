@@ -5,7 +5,7 @@ hypothesis: "An SE(3)-equivariant IPA flow-matching Implicit Transfer Operator c
 kill_gate: "Must satisfy SE(3) velocity equivariance <= 1e-4, beat static X_0 and Gaussian jitter on pairwise distance JSD, and maintain low clash/blow-up rates."
 model_tier: tier3_se3_propagator
 dataset_repo: Synthyra/PairMD-Starter
-dataset_revision: main
+dataset_revision: ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88
 split_id: unified_c30_interface_v1
 seed: 42
 compute_notes: "Single GH200 GPU pilot (~1-2 GPU-h)."

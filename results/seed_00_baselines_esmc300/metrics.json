@@ -1,0 +1,129 @@
+{
+  "experiment_id": "seed_00_baselines_esmc300",
+  "model_tier": "baselines",
+  "split_id": "unified_c30_interface_v1",
+  "dataset_repo": "Synthyra/PairMD-Starter",
+  "dataset_revision": "ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88",
+  "seed": 42,
+  "git_sha": "unknown",
+  "wandb_url": null,
+  "gpu_hours": 0.008,
+  "trainable_params": 1217,
+  "selected_epoch": 0,
+  "validation": {
+    "n_systems": 217,
+    "n_monomers": 60,
+    "n_pairs": 157,
+    "gnm_rmsf_pearson_r": {
+      "point": 0.6702018506028673,
+      "ci_low": 0.6438020477286662,
+      "ci_high": 0.6864801049734559
+    },
+    "anm_rmsf_pearson_r": {
+      "point": 0.6918802276525887,
+      "ci_low": 0.6760275026989621,
+      "ci_high": 0.7192338824750676
+    },
+    "ridge_esmc300_rmsf_pearson_r": {
+      "point": 0.5563700689627524,
+      "ci_low": 0.5420116731254352,
+      "ci_high": 0.6014842909360633
+    },
+    "ridge_esmc300_global": {
+      "pearson_r": 0.19824876639461142,
+      "spearman_rho": 0.3693719468371301,
+      "mae": 1.0118364165866982,
+      "rmse": 2.941756342528484
+    },
+    "static_x0_dist_jsd": 0.3909155593669627,
+    "gaussian_jitter_dist_jsd": 0.2458783607966055,
+    "monomer_gnm_rmsf_pearson_r": {
+      "point": 0.7156680701879512,
+      "ci_low": 0.6703163981860656,
+      "ci_high": 0.7694178385370022
+    },
+    "monomer_ridge_esmc300_rmsf_pearson_r": {
+      "point": 0.5914780937241936,
+      "ci_low": 0.5490799464185443,
+      "ci_high": 0.6584567607690182
+    },
+    "pair_gnm_rmsf_pearson_r": {
+      "point": 0.650017667170775,
+      "ci_low": 0.6302193656522594,
+      "ci_high": 0.6785126994072301
+    },
+    "pair_ridge_esmc300_rmsf_pearson_r": {
+      "point": 0.5493099157584307,
+      "ci_low": 0.5262622431997944,
+      "ci_high": 0.5923208440266705
+    },
+    "skempi_wt_log10_koff_ridge": {
+      "pearson_r": 0.44072623039792447,
+      "spearman_rho": 0.459779960151872,
+      "mae": 1.2360922601487903,
+      "rmse": 1.6471726032999026
+    }
+  },
+  "test": {
+    "n_systems": 250,
+    "n_monomers": 90,
+    "n_pairs": 160,
+    "gnm_rmsf_pearson_r": {
+      "point": 0.6892894988779874,
+      "ci_low": 0.6633051504778595,
+      "ci_high": 0.7403679237841048
+    },
+    "anm_rmsf_pearson_r": {
+      "point": 0.717096532793634,
+      "ci_low": 0.704309887251753,
+      "ci_high": 0.7509337586105426
+    },
+    "ridge_esmc300_rmsf_pearson_r": {
+      "point": 0.5139900312666286,
+      "ci_low": 0.47914540231078684,
+      "ci_high": 0.61468806976372
+    },
+    "ridge_esmc300_global": {
+      "pearson_r": 0.2639472802753639,
+      "spearman_rho": 0.38842435348417753,
+      "mae": 1.1270360632875702,
+      "rmse": 2.478155015058805
+    },
+    "static_x0_dist_jsd": 0.40180884817116713,
+    "gaussian_jitter_dist_jsd": 0.25649646948552957,
+    "monomer_gnm_rmsf_pearson_r": {
+      "point": 0.738425845642908,
+      "ci_low": 0.673150859069505,
+      "ci_high": 0.8404971890346943
+    },
+    "monomer_ridge_esmc300_rmsf_pearson_r": {
+      "point": 0.5532507050224105,
+      "ci_low": 0.5115745805246432,
+      "ci_high": 0.7184350812776181
+    },
+    "pair_gnm_rmsf_pearson_r": {
+      "point": 0.6762690643227651,
+      "ci_low": 0.6420336258243905,
+      "ci_high": 0.7041421565198206
+    },
+    "pair_ridge_esmc300_rmsf_pearson_r": {
+      "point": 0.4865580591040629,
+      "ci_low": 0.44900021178751515,
+      "ci_high": 0.580274972478051
+    },
+    "skempi_wt_log10_koff_ridge": {
+      "pearson_r": 0.18110462337650082,
+      "spearman_rho": 0.23643695014662755,
+      "mae": 1.501726642716676,
+      "rmse": 1.8207903037967224
+    }
+  },
+  "physical_validity": {
+    "gaussian_jitter_val_ca": 0.0,
+    "gaussian_jitter_hard_clash": 0.91725
+  },
+  "symmetry_check": {
+    "ridge_pair_swap_max_diff": 0.0
+  },
+  "notes": "Model-free (Static X_0, Gaussian Jitter, GNM, ANM) and Frozen ESMC-300 Ridge Probe baselines."
+}

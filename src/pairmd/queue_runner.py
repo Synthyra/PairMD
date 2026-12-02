@@ -39,8 +39,8 @@ def rebuild_leaderboard(repo_root: Path) -> Path:
     receipts: list[MetricReceipt] = []
     if results_dir.is_dir():
         for metrics_file in sorted(results_dir.glob("*/metrics.json")):
-            data = json.loads(metrics_file.read_text(encoding="utf-8"))
-            receipts.append(MetricReceipt.model_validate(data))
+            receipt_payload = json.loads(metrics_file.read_text(encoding="utf-8"))
+            receipts.append(MetricReceipt.model_validate(receipt_payload))
 
     lines = [
         "# PairMD Leaderboard",

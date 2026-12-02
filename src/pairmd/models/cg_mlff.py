@@ -240,7 +240,8 @@ class ConservativeCGMLFF(nn.Module):
 
         btype = torch.zeros((b, n, 1), device=X.device, dtype=torch.float32) if bead_types is None else bead_types.float().unsqueeze(-1)
         if sigma is None:
-            log_sig = torch.zeros((b, n, 1), device=X.device, dtype=torch.float32)
+            # Clean-manifold limit (FM & Langevin rollout): strictly below dsm_sigma_min (0.05 A).
+            log_sig = torch.full((b, n, 1), math.log(0.01), device=X.device, dtype=torch.float32)
         else:
             log_sig = torch.log(sigma.float().clamp_min(1e-4)).view(b, 1, 1).expand(b, n, 1)
 
@@ -270,16 +271,19 @@ class ConservativeCGMLFF(nn.Module):
         mask: Tensor,
         chain_a_len: int | None = None,
         sigma: Tensor | None = None,
+        bead_types: Tensor | None = None,
         create_graph: bool = True,
     ) -> tuple[Tensor, Tensor]:
         """Return conservative energy U (b,) and forces F = -grad_X U (b, n, 3) in float32."""
         X_req = X.float().detach().requires_grad_(True)
         with torch.amp.autocast("cuda", enabled=False):
-            U = self.energy(X_req, H_static, mask, chain_a_len=chain_a_len, sigma=sigma)  # (b,)
-            grad_X = torch.autograd.grad(
+            U = self.energy(
+                X_req, H_static, mask, chain_a_len=chain_a_len, sigma=sigma, bead_types=bead_types,
+            )  # (b,)
+            grad_x = torch.autograd.grad(
                 U.sum(), X_req, create_graph=create_graph, retain_graph=create_graph,
             )[0]
-        F_vec = (-grad_X) * mask.float().unsqueeze(-1)  # (b, n, 3)
+        F_vec = (-grad_x) * mask.float().unsqueeze(-1)  # (b, n, 3)
         return U, F_vec
 
     def langevin_rollout(
@@ -291,6 +295,7 @@ class ConservativeCGMLFF(nn.Module):
         step_size: float = 0.005,
         temperature_scale: float = 0.05,
         chain_a_len: int | None = None,
+        bead_types: Tensor | None = None,
         save_every: int = 1,
         seed: int = 42,
     ) -> Tensor:
@@ -303,7 +308,7 @@ class ConservativeCGMLFF(nn.Module):
 
         for step in range(1, n_steps + 1):
             _, F_vec = self.energy_and_forces(
-                X, H_static, mask, chain_a_len=chain_a_len, create_graph=False,
+                X, H_static, mask, chain_a_len=chain_a_len, bead_types=bead_types, create_graph=False,
             )
             F_clipped = F_vec.clamp(-50.0, 50.0)
             noise = torch.randn(X.shape, generator=gen, device=X.device, dtype=torch.float32) * noise_std

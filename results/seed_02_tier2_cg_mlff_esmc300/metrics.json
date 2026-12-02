@@ -1,0 +1,67 @@
+{
+  "experiment_id": "seed_02_tier2_cg_mlff_esmc300",
+  "model_tier": "tier2_cg_mlff",
+  "split_id": "unified_c30_interface_v1",
+  "dataset_repo": "Synthyra/PairMD-Starter",
+  "dataset_revision": "ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88",
+  "seed": 42,
+  "git_sha": "unknown",
+  "wandb_url": null,
+  "gpu_hours": 0.2383,
+  "trainable_params": 4698115,
+  "selected_epoch": 8,
+  "validation": {
+    "loss": 161.0882258997535,
+    "n_systems": 217,
+    "n_rollout_systems": 32,
+    "rmsf_pearson_r": {
+      "point": -0.1144229111095549,
+      "ci_low": -0.16931160161437803,
+      "ci_high": -0.08412956731783885
+    },
+    "monomer_rmsf_pearson_r": {
+      "point": -0.09035362840604166,
+      "ci_low": -0.16326879395777097,
+      "ci_high": -0.07027667543169688
+    },
+    "pair_rmsf_pearson_r": {
+      "point": -0.13877710727978765,
+      "ci_low": -0.21807826384466958,
+      "ci_high": -0.08980245064948558
+    },
+    "pairwise_dist_jsd": 0.3505896150940244
+  },
+  "test": {
+    "loss": 188.7216152276993,
+    "n_systems": 250,
+    "n_rollout_systems": 32,
+    "rmsf_pearson_r": {
+      "point": -0.11731893034543517,
+      "ci_low": -0.17043547688460692,
+      "ci_high": -0.07611104350215418
+    },
+    "monomer_rmsf_pearson_r": {
+      "point": -0.1195010268896056,
+      "ci_low": -0.25995338391678924,
+      "ci_high": -0.0866363132827037
+    },
+    "pair_rmsf_pearson_r": {
+      "point": -0.10576781520165895,
+      "ci_low": -0.15365915635308305,
+      "ci_high": -0.006076749660847099
+    },
+    "pairwise_dist_jsd": 0.3650142562370975
+  },
+  "physical_validity": {
+    "val_ca": 0.7172619053162634,
+    "hard_clash_rate": 0.0,
+    "bond_break_rate": 0.2827380958478898,
+    "blowup_rate": 0.0
+  },
+  "symmetry_check": {
+    "pair_swap_cond_max_diff": 0.0,
+    "se3_energy_max_diff": 0.000244140625,
+    "se3_force_max_diff": 0.0001087188720703125
+  },
+  "notes": "Validation-selected checkpoint (epoch 8) on unified zero-leakage split unified_c30_interface_v1."
+}

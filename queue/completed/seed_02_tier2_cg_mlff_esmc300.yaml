@@ -5,7 +5,7 @@ hypothesis: "Conditioning a conservative O(3)-equivariant PaiNN potential with a
 kill_gate: "Must satisfy SE(3) energy/force equivariance <= 1e-4, finite rollout blow-up rate < 5%, and beat Gaussian jitter VAL-CA on held-out test."
 model_tier: tier2_cg_mlff
 dataset_repo: Synthyra/PairMD-Starter
-dataset_revision: main
+dataset_revision: ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88
 split_id: unified_c30_interface_v1
 seed: 42
 compute_notes: "Single GH200 GPU pilot (~1-2 GPU-h)."

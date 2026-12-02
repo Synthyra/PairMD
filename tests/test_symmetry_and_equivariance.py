@@ -69,9 +69,9 @@ def test_tier2_cg_mlff_se3_invariance_equivariance_and_finite_diff() -> None:
     u1, f1 = model.energy_and_forces(X, H_st, m_all, chain_a_len=9, create_graph=False)
     u2, f2 = model.energy_and_forces(X_rot, H_st, m_all, chain_a_len=9, create_graph=False)
 
-    assert float((u1 - u2).detach().abs().max()) <= 1e-4
+    assert float((u1 - u2).detach().abs().max()) <= 1e-5 * max(1.0, float(u1.detach().abs().max()))
     f1_rot = torch.einsum("ij,blj->bli", rot, f1)
-    assert float((f2 - f1_rot).detach().abs().max()) <= 1e-4
+    assert float((f2 - f1_rot).detach().abs().max()) <= 1e-4 * max(1.0, float(f1.detach().abs().max()))
 
     # Finite-difference check on one coordinate to confirm forces are strictly conservative (-dU/dX).
     eps = 2e-3

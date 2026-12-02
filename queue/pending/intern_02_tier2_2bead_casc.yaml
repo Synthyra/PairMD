@@ -1,0 +1,32 @@
+experiment_id: intern_02_tier2_2bead_casc
+title: "Ablation: Tier 2 conservative PaiNN CG-MLFF with 2-bead (CA + sidechain centroid) representation"
+author: "Intern Template"
+hypothesis: "Adding explicit sidechain centroid (SC) beads with CA-SC tethers reduces held-out interface pairwise distance JSD relative to 1-bead CA-only seed_02_tier2_cg_mlff_esmc300."
+kill_gate: "Must maintain VAL-CA >= 0.90, blow-up rate < 5%, SE(3) force error <= 1e-4, and improve pair JSD over 1-bead CA-only Tier 2."
+model_tier: tier2_cg_mlff
+dataset_repo: Synthyra/PairMD-Starter
+dataset_revision: ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88
+split_id: unified_c30_interface_v1
+seed: 42
+compute_notes: "Single GH200 GPU (~2 GPU-h); first intern PR candidate after reading docs/explainer.md."
+backbone:
+  d_model: 256
+  d_pair: 32
+  num_layers: 4
+  num_heads: 8
+  dropout: 0.15
+  use_null_sink: true
+training:
+  epochs: 15
+  max_batch_size: 4
+  lr: 0.0003
+  weight_decay: 0.01
+  early_stop_patience: 5
+tier2:
+  representation: ca_sc
+  hidden_dim: 128
+  num_interactions: 3
+  cutoff_angstrom: 12.0
+  num_rbf: 24
+  force_weight: 0.25
+  dsm_weight: 1.0

@@ -1,0 +1,67 @@
+{
+  "experiment_id": "seed_03_tier3_se3_propagator_esmc300",
+  "model_tier": "tier3_se3_propagator",
+  "split_id": "unified_c30_interface_v1",
+  "dataset_repo": "Synthyra/PairMD-Starter",
+  "dataset_revision": "ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88",
+  "seed": 42,
+  "git_sha": "unknown",
+  "wandb_url": null,
+  "gpu_hours": 0.2174,
+  "trainable_params": 5856928,
+  "selected_epoch": 15,
+  "validation": {
+    "loss": 0.44822103672656594,
+    "n_systems": 217,
+    "n_rollout_systems": 32,
+    "rmsf_pearson_r": {
+      "point": 0.44052798096458157,
+      "ci_low": 0.3580997896951804,
+      "ci_high": 0.5653455999346864
+    },
+    "monomer_rmsf_pearson_r": {
+      "point": 0.5516495890824475,
+      "ci_low": 0.3623327371216024,
+      "ci_high": 0.6278026755843842
+    },
+    "pair_rmsf_pearson_r": {
+      "point": 0.37159465752776355,
+      "ci_low": 0.33733390093472465,
+      "ci_high": 0.50707942939677
+    },
+    "pairwise_dist_jsd": 0.244004274940816
+  },
+  "test": {
+    "loss": 0.6602499235719442,
+    "n_systems": 250,
+    "n_rollout_systems": 32,
+    "rmsf_pearson_r": {
+      "point": 0.46608547686480994,
+      "ci_low": 0.40783920267316287,
+      "ci_high": 0.5198806503728137
+    },
+    "monomer_rmsf_pearson_r": {
+      "point": 0.49211620907387743,
+      "ci_low": 0.40783920267316287,
+      "ci_high": 0.5668625541862546
+    },
+    "pair_rmsf_pearson_r": {
+      "point": 0.4498222602098547,
+      "ci_low": 0.3588469669321978,
+      "ci_high": 0.49596742154975276
+    },
+    "pairwise_dist_jsd": 0.25623784001236627
+  },
+  "physical_validity": {
+    "val_ca": 0.05048077111132443,
+    "hard_clash_rate": 0.646634625736624,
+    "bond_break_rate": 0.9495192337781191,
+    "blowup_rate": 0.0
+  },
+  "symmetry_check": {
+    "pair_swap_cond_max_diff": 0.0,
+    "se3_v_trans_max_diff": 3.300607204437256e-6,
+    "se3_omega_local_max_diff": 4.544854164123535e-7
+  },
+  "notes": "Validation-selected checkpoint (epoch 15) on unified zero-leakage split unified_c30_interface_v1."
+}

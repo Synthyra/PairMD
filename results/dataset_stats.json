@@ -1,0 +1,18 @@
+{
+  "total_systems": 2476,
+  "n_pairs": 667,
+  "n_monomers": 1809,
+  "n_unique_chains": 2894,
+  "by_source": {
+    "atlas": 1336,
+    "dynarepo": 699,
+    "mdcath": 200,
+    "skempi2": 241
+  },
+  "split_counts": {
+    "train": 1733,
+    "val": 372,
+    "test": 371
+  },
+  "build_minutes": 111.15
+}

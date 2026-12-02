@@ -13,12 +13,24 @@ Symbols: l residues, d feature width (1,216), n samples.
 from __future__ import annotations
 
 import numpy as np
+import torch
 import torch.nn as nn
 
 from dataclasses import dataclass
 from scipy.spatial.distance import cdist
 from sklearn.linear_model import Ridge
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import StandardScaler
 from torch import Tensor
+
+
+def _symmetric_eigh(mat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Compute ascending eigendecomposition in float64, using CUDA if available for speed."""
+    if torch.cuda.is_available() and mat.shape[0] >= 128:
+        t_mat = torch.from_numpy(mat).to(device="cuda", dtype=torch.float64)
+        vals, vecs = torch.linalg.eigh(t_mat)
+        return vals.cpu().numpy(), vecs.cpu().numpy()
+    return np.linalg.eigh(mat)
 
 
 def gnm_rmsf(ca_coords: np.ndarray, cutoff: float = 10.0, gamma: float = 1.0) -> np.ndarray:
@@ -35,7 +47,7 @@ def gnm_rmsf(ca_coords: np.ndarray, cutoff: float = 10.0, gamma: float = 1.0) ->
     kirchhoff = -gamma * adj
     np.fill_diagonal(kirchhoff, gamma * adj.sum(axis=1))
 
-    eigvals, eigvecs = np.linalg.eigh(kirchhoff)  # ascending eigenvalues
+    eigvals, eigvecs = _symmetric_eigh(kirchhoff)  # ascending eigenvalues
     nonzero = eigvals > 1e-6
     if not np.any(nonzero):
         return np.zeros(l_res, dtype=np.float32)
@@ -71,18 +83,15 @@ def anm_modes_and_rmsf(
     dist_sq = (diff ** 2).sum(axis=-1)  # (l, l)
     contact = (dist_sq <= cutoff ** 2) & (dist_sq > 1e-8)  # (l, l)
 
-    hessian = np.zeros((3 * l_res, 3 * l_res), dtype=np.float64)
-    ii, jj = np.nonzero(np.triu(contact, k=1))
-    for i, j in zip(ii.tolist(), jj.tolist(), strict=True):
-        r = diff[i, j]  # (3,)
-        block = -gamma * np.outer(r, r) / dist_sq[i, j]  # (3, 3)
-        si, sj = slice(3 * i, 3 * i + 3), slice(3 * j, 3 * j + 3)
-        hessian[si, sj] = block
-        hessian[sj, si] = block
-        hessian[si, si] -= block
-        hessian[sj, sj] -= block
+    # Fully vectorized 3x3 block construction: H_ij = -gamma * (r_ij r_ij^T) / ||r_ij||^2.
+    inv_d2 = np.where(contact, -gamma / np.where(contact, dist_sq, 1.0), 0.0)  # (l, l)
+    blocks = diff[:, :, :, None] * diff[:, :, None, :] * inv_d2[:, :, None, None]  # (l, l, 3, 3)
+    diag_blocks = -blocks.sum(axis=1)  # (l, 3, 3)
+    idx = np.arange(l_res)
+    blocks[idx, idx] = diag_blocks
+    hessian = blocks.transpose(0, 2, 1, 3).reshape(3 * l_res, 3 * l_res)
 
-    eigvals, eigvecs = np.linalg.eigh(hessian)  # (3l,), (3l, 3l)
+    eigvals, eigvecs = _symmetric_eigh(hessian)  # (3l,), (3l, 3l)
     nonzero = eigvals > 1e-6
     if not np.any(nonzero):
         return (
@@ -118,21 +127,21 @@ def static_ensemble(ca_coords: np.ndarray, n_frames: int) -> np.ndarray:
 
 @dataclass
 class FrozenPLMRidgeProbe:
-    """L2-regularized linear probe on frozen ESMC-300 layer-23 + structure-stream embeddings."""
+    """Standardized L2-regularized linear probe on frozen ESMC-300 layer-23 + structure-stream embeddings."""
 
     alpha: float = 100.0
-    model: Ridge | None = None
+    model: Pipeline | None = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> FrozenPLMRidgeProbe:
         # X: (n, d), y: (n,)
-        self.model = Ridge(alpha=self.alpha)
-        self.model.fit(X.astype(np.float32), y.astype(np.float32))
+        self.model = make_pipeline(StandardScaler(), Ridge(alpha=self.alpha))
+        self.model.fit(X.astype(np.float64), y.astype(np.float64))
         return self
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.model is None:
             raise RuntimeError("FrozenPLMRidgeProbe must be fit before calling predict()")
-        return self.model.predict(X.astype(np.float32)).astype(np.float32)
+        return self.model.predict(X.astype(np.float64)).astype(np.float32)
 
 
 class FrozenPLMMLPProbe(nn.Module):

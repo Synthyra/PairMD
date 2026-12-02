@@ -5,7 +5,7 @@ hypothesis: "Establish strong zero-training physics (GNM/ANM) and frozen ESMC-30
 kill_gate: "GNM and Frozen ESMC-300 Ridge must achieve finite, reproducible per-target RMSF Pearson r with 95% cluster-bootstrap CIs on held-out test."
 model_tier: baselines
 dataset_repo: Synthyra/PairMD-Starter
-dataset_revision: main
+dataset_revision: ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88
 split_id: unified_c30_interface_v1
 seed: 42
 compute_notes: "CPU/single-GPU baseline evaluation (<15 min)."

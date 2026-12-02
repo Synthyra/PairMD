@@ -18,8 +18,12 @@
 ```bash
 pip install -e ".[dev,md]"
 pytest
-pairmd check-pr queue/pending/seed_01_tier1_surrogate_esmc300.yaml
+pairmd check-pr queue/pending/intern_01_tier1_no_null_sink_ablation.yaml
 ```
+
+## Starter Dataset
+
+Precomputed trajectories (`N, C_alpha, C, SC` coordinates, `mdCATH` `C_alpha` forces, `SKEMPI 2.0` kinetics), unified zero-leakage splits (`unified_c30_interface_v1`), and frozen `ESMC-300` layer-23 + `ESMFold2-300` structure-stream embeddings are hosted publicly at [`Synthyra/PairMD-Starter`](https://huggingface.co/datasets/Synthyra/PairMD-Starter).
 
 ## Documentation & Collaboration
 

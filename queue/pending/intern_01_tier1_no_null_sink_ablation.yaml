@@ -1,0 +1,24 @@
+experiment_id: intern_01_tier1_no_null_sink_ablation
+title: "Ablation: Tier 1 interleaved SA/CA without learned null KV sink"
+author: "Intern Template"
+hypothesis: "Removing the learned null KV sink token from cross-attention degrades held-out pair RMSF and interface contact PR AUC on non-interacting surface residues."
+kill_gate: "Compare held-out test RMSF r and interface contact PR AUC against seed_01_tier1_surrogate_esmc300 on unified_c30_interface_v1."
+model_tier: tier1_surrogate
+dataset_repo: Synthyra/PairMD-Starter
+dataset_revision: ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88
+split_id: unified_c30_interface_v1
+seed: 42
+compute_notes: "Single GH200 GPU (~0.5 GPU-h)."
+backbone:
+  d_model: 256
+  d_pair: 32
+  num_layers: 4
+  num_heads: 8
+  dropout: 0.15
+  use_null_sink: false
+training:
+  epochs: 20
+  max_batch_size: 8
+  lr: 0.0003
+  weight_decay: 0.01
+  early_stop_patience: 5
