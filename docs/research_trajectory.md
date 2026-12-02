@@ -10,6 +10,8 @@ This roadmap organizes the `Synthyra/PairMD` academic collaboration into five ph
 
 ## Phased Schedule and Falsifiable Gates
 
+![Operating Envelope and 12-Week Execution Roadmap](figures/fig_stage5_funnel_roadmap.png)
+
 | Weeks | Phase | Scope & Pre-Registered Hypotheses | Est. Single-GH200 Compute | Gate & Pivot Criterion |
 | --- | --- | --- | ---: | --- |
 | W1-W2 | **P0: Corpus & Leakage Audit** | Scale starter corpus (`ATLAS`, `mdCATH`, `DynaRepo`, `SKEMPI 2.0`, `DB5.5`, `PINDER`), verify `MMseqs2 c30` + interface closure, validate `ESMC-300` cache and baseline floors. | 0.5-2 GPU-h | **G0:** Zero cross-split sequence/structure/interface overlap; `GNM` and frozen `ESMC-300` Ridge baselines verified with 95% CIs. |

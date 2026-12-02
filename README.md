@@ -2,7 +2,9 @@
 
 **Open-source research collaboration on coarse-grained protein and protein-protein pair molecular dynamics conditioned on frozen `ESMC-300` embeddings.**
 
-`Synthyra/PairMD` explores which public datasets, zero-leakage splits, and joint `f(a, b) -> y` neural architectures best leverage frozen `ESMC-300` (layer 23 fused with the `ESMFold2-300` structure stream) to model protein and protein-pair conformational dynamics, interface stability, and binding kinetics at low training cost.
+`Synthyra/PairMD` explores which public datasets, zero-leakage splits, and interleaved self- and cross-attention neural architectures best leverage frozen `ESMC-300` (layer 23 fused with the `ESMFold2-300` structure stream) to model protein and protein-pair conformational dynamics, interface stability, and binding kinetics at low training cost.
+
+![PairMD Architecture Pipeline](docs/figures/fig_cg_pair_md_architecture.png)
 
 ## Architecture Overview
 

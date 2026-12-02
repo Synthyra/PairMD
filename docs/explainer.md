@@ -1,6 +1,16 @@
 # PairMD Explainer: How Every Baseline and Dynamical Tier Works
 
-This explainer is written so a collaborator outside protein machine learning (for example, a biophysicist or structural biologist) can follow every piece of `Synthyra/PairMD`: what goes into the frozen representations, what each baseline computes, how the joint `f(a, b) -> y` backbone and all three dynamical tiers work mathematically, and how every experiment is judged.
+This explainer is written so a collaborator outside protein machine learning (for example, a biophysicist or structural biologist) can follow every piece of `Synthyra/PairMD`: the literature foundations behind our design choices, what goes into the frozen representations, what each baseline computes, how the interleaved pair backbone and all three dynamical tiers work mathematically, and how every experiment is judged.
+
+## Literature-to-Design Foundations
+
+| Research Stream | Key Prior Work | Core Empirical Lesson | PairMD Design Choice |
+| --- | --- | --- | --- |
+| **ENMs & Physics CG** | ProDy (Bakan 2011), ATLAS (Vander Meersche 2024), Martini 3 (Souza 2021; Thomasen 2024), CALVADOS 3 (Cao 2024) | Zero-parameter GNM reaches `r = 0.75-0.78` on monomer RMSF; physics CG models struggle on sequence-specific folded interfaces. | Mandatory `GNM`/`ANM` and Ridge controls on identical splits; optional CLI CG baselines. |
+| **Conservative CG-MLFFs** | CGSchNet (Husic 2020), PaiNN (Schutt 2021), TensorNet (Simeon 2023), Fu et al. (TMLR 2023), Two-for-One DSM (Arts 2023) | Static force RMSE misses rollout blow-up; conservative `-grad U` + analytical priors + DSM cut force-labeled MD needs up to 100x. | Tier 2 `PaiNN` + analytical priors; hybrid `mdCATH` FM + `ATLAS`/`DynaRepo` DSM; `VAL-CA` gate. |
+| **Long-Stride ITOs** | AlphaFlow (Jing 2024), BioEmu1/2 (Lewis 2025; Gastegger 2026), ITO (Schreiner 2023), PLaTITO (Antoniadis 2026) | Multi-lag `SE(3)` flow matching crosses microsecond barriers; frozen `ESMC-300M` boosts generalization ~10x cheaper. | Cached frozen `ESMC-300` L23 + struct stream; Tier 3 `SE(3)` rigid-frame IPA flow-matching ITO. |
+| **Pair Models & Kinetics** | TUnA (Ko 2024), MINT (Ullanat 2025), SKEMPI 2.0 (Jankauskaite 2019), DB5.5 (Vreven 2015), DESRES (Pan 2019) | Synchronous Bi-CA + null sink guarantees exact pair symmetry; scarce `k_off` complexes overfit easily. | Exact-swap `PairConditioner` (`<= 1e-5`); decoupled kinetics anchor + zero-init residual head. |
+| **Leakage Controls** | PINDER (Kovtun 2024), DynaRepo (Mokhtari 2026), mdCATH (Mirarchi 2024) | Global 30% sequence-identity splits leak `>50%` of interfaces and permit monomer-to-complex transitivity. | Unified `MMseqs2 c30` + CATH + complex connected-component split (`assert_zero_leakage`). |
 
 ---
 
@@ -62,6 +72,8 @@ flowchart LR
   OUT --> T3["Tier 3: SE(3) Flow Propagator"]
 ```
 
+![PairMD Tensor Pipeline](figures/fig_cg_pair_md_architecture.png)
+
 ---
 
 ### 1.3 `SE(3)` Rigid Residue Frames and Physical Validity
@@ -115,6 +127,8 @@ Every unique chain across `ATLAS`, `mdCATH`, `DynaRepo`, `SKEMPI 2.0`, `DB5.5`, 
 *All four seeded runs below executed deterministically (`seed = 42`) on a single NVIDIA GH200 GPU in **0.551 total GPU-hours** (`33 minutes` wall time) against [`Synthyra/PairMD-Starter`](https://huggingface.co/datasets/Synthyra/PairMD-Starter) (`revision = ddd9d0b08dc45b7ffa988d381bc389a1cffa0a88`, `2,476` total systems, `2,894` unique chains; `unified_c30_interface_v1` zero-leakage split: `train = 1,733`, `val = 372`, `test = 371`; evaluated on the `L <= 512` cohort of `n_val = 217` [60 monomers, 157 pairs] and `n_test = 250` [90 monomers, 160 pairs]). Every number comes directly from committed `results/seed_00..seed_03/metrics.json` receipts.*
 
 ### Summary Comparison Across Seeded Runs (Held-Out `test`, `unified_c30_interface_v1`)
+
+![Measured GH200 Seeded Benchmark Floor](figures/fig_seed_benchmark_floor.png)
 
 | Experiment | Tier | Params | Selected Epoch | Val RMSF `r` | Test RMSF `r` (95% CI) | Test Pair JSD | Test `VAL-CA` | Hard Clash | Blow-up | GPU h |
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |
